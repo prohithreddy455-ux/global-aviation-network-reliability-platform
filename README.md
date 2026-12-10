@@ -1,93 +1,167 @@
 Global Aviation Network Reliability & Disruption Intelligence Data Platform
-## Architecture Diagram
 
-![Global Aviation Data Platform Architecture](aviation_architecture.png.jpeg)
+An end-to-end Data Engineering project integrating FAA airport operations data and NOAA daily weather observations using Databricks, PySpark and Delta Lake.
 
-Project Overview
-
-An end-to-end Data Engineering portfolio project that integrates FAA airport operations data with NOAA daily weather observations to build an analytical data platform using Apache Spark and Delta Lake on Databricks.
-
-The platform processes airport-level operational activity, enriches it with weather observations, performs data-quality validation, and generates analytical datasets.
+The objective is to build a structured and repeatable data pipeline that processes data from multiple sources, applies data-quality checks, integrates datasets and produces analytical outputs.
 
 Architecture
 
+The platform follows a Medallion Architecture:
+
 Bronze → Silver → Gold
 
-- Bronze: Stores raw FAA OPSNET and NOAA GSOD source data.
-- Silver: Cleans, standardizes, validates, and transforms operational and weather data.
-- Gold: Integrates FAA and NOAA datasets and generates monthly and airport-level analytical tables.
+![Global Aviation Data Platform Architecture](aviation_architecture.png.jpeg)
 
 Technology Stack
 
-- Databricks Free Edition
-- Apache Spark / PySpark
-- Delta Lake
-- Python
-- SQL
-- GitHub
-- FAA OPSNET
-- NOAA Global Summary of the Day (GSOD)
+- Data Platform: Databricks Free Edition
+- Processing: Apache Spark, PySpark
+- Storage: Delta Lake
+- Programming: Python, SQL
+- Version Control: Git, GitHub
+- Testing & Automation: pytest, GitHub Actions
 
 Data Sources
 
-1. FAA OPSNET
+1. FAA OPSNET – Airport Operations
 
-- Airport-level operations data.
-- 10 selected US airports.
-- Calendar year 2024.
-- 3,660 daily airport records.
+Official FAA airport operations data.
 
-2. NOAA GSOD
+- 10 selected US airports
+- Calendar year 2024
+- 3,660 daily airport-level records
+- Itinerant and local operational activity
 
-- Daily weather observations.
-- Weather records mapped to the 10 selected airports.
-- Calendar year 2024.
-- 3,660 daily airport records.
+2. NOAA GSOD – Weather Observations
+
+Daily weather observations from NOAA weather stations corresponding to the selected airports.
+
+- 10 weather stations
+- Calendar year 2024
+- 3,660 daily records
+- Temperature, dew point, visibility, wind speed, precipitation and other weather measurements
 
 Data Engineering Implementation
 
-- Raw data ingestion into Bronze Delta tables.
-- Data cleaning and standardization.
-- Date and airport validation.
-- Conversion of operational measures to numeric types.
-- Handling of NOAA missing-value codes.
-- FAA and NOAA integration using date and airport keys.
-- Delta Lake table creation and refresh.
-- Monthly operational aggregation.
-- Month-over-month operational change and growth calculations.
-- Annual airport activity summaries and rankings.
+1. Bronze Layer – Raw Data
 
-Data Quality
+- Loaded FAA OPSNET and NOAA source datasets into Bronze Delta tables.
+- Preserved source-level data for downstream processing.
+- Used Databricks Unity Catalog managed tables and volumes.
 
-Implemented automated checks for:
+2. Silver Layer – Data Cleaning and Transformation
 
-- Expected record counts.
-- Airport and date coverage.
-- Duplicate date-airport keys.
-- Null key values.
-- FAA operational business-rule consistency.
-- Weather value ranges.
+Implemented PySpark transformations to:
 
-The pipeline stops when its configured Gold data-quality checks fail.
+- Standardize date and airport fields.
+- Convert FAA operational metrics into numeric data types.
+- Handle NOAA missing-value codes.
+- Clean and prepare datasets for integration.
+- Store transformed datasets as Delta tables.
 
-Gold Analytical Tables
+3. Gold Layer – Data Integration
+
+- Integrated FAA airport operations with NOAA daily weather observations.
+- Used "date" and "airport" as composite join keys.
+- Created an integrated analytical dataset with 3,660 records and 25 columns.
+
+4. Analytical Data Models
+
+Created three Gold analytical tables:
 
 Table| Purpose
-gold_aviation_weather| Integrated FAA and NOAA data
-faa_opsnet_gold_monthly| Monthly airport operations and growth
-faa_opsnet_gold_airport_summary| Annual operations and airport rankings
+"gold_aviation_weather"| Integrated airport operations and weather observations
+"faa_opsnet_gold_monthly"| Monthly airport operations and month-over-month changes
+"faa_opsnet_gold_airport_summary"| Annual operations, average daily activity and airport rankings
 
-Pipeline Automation
+Data Quality and Business-Rule Validation
+
+Implemented PySpark validation checks covering:
+
+- Expected record counts, airport coverage and date coverage.
+- Duplicate airport-date combinations.
+- Null and negative operational metrics.
+- FAA total operations consistency.
+- FAA itinerant operations consistency.
+- FAA–NOAA join completeness.
+- NOAA weather value range checks.
+
+The pipeline raises an error when configured validation checks fail.
+
+Pipeline Orchestration
 
 Created a Databricks notebook named "AVIATION_PRODUCTION_PIPELINE" and configured it as a Databricks Job.
 
-Latest execution status: Succeeded
-Latest execution duration: 1 minute 1 second
+The notebook:
+
+- Reads existing Bronze Delta tables.
+- Rebuilds Silver datasets.
+- Integrates data into Gold.
+- Refreshes analytical tables.
+- Executes data-quality and business-rule validations.
+
+The latest verified Databricks Job execution completed successfully.
+
+Testing and Version Control
+
+- Developed Python ingestion and validation scripts.
+- Added pytest test cases for the FAA processed dataset.
+- Configured GitHub Actions to execute FAA validation tests on pushes and pull requests to the "main" branch.
+- Maintained pipeline source code, SQL queries, documentation and tests in GitHub.
+
+Repository Structure
+
+global-aviation-network-reliability-platform/
+│
+├── .github/
+│   └── workflows/
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+├── docs/
+│
+├── notebooks/
+│
+├── sql/
+│
+├── src/
+│   ├── ingestion/
+│   └── validation/
+│
+├── tests/
+│
+├── AVIATION_PRODUCTION_PIPELINE.py
+├── aviation_architecture.png.jpeg
+├── requirements.txt
+├── LICENSE
+└── README.md
 
 Project Scope and Limitations
 
-This project analyzes airport-level operations and daily weather observations. It does not contain individual flight records, flight-level delays, cancellations, or verified disruption causes. Weather comparisons identify potential associations, not proven causation.
+This project works with airport-level operational activity, not individual flight records.
 
-Outcome
+It does not currently provide individual flight routes, flight-level delays, cancellations or verified disruption causes. Weather comparisons can help explore relationships with airport activity but do not establish causation.
 
-Built a repeatable, validation-driven Databricks transformation workflow using a Bronze-Silver-Gold architecture, Delta Lake storage, integrated data sources, and analytical outputs.
+The source datasets are preloaded into Bronze tables. The Databricks notebook handles downstream transformations and analytics. Automated external source ingestion and incremental processing are not implemented.
+
+This is a portfolio-scale Data Engineering implementation, not a deployed enterprise production system.
+
+Key Outcomes
+
+- Integrated two public datasets from different sources.
+- Implemented Bronze, Silver and Gold data layers.
+- Built reusable PySpark transformation workflows.
+- Created Delta Lake analytical datasets.
+- Implemented data-quality and business-rule validation.
+- Configured Databricks Job orchestration.
+- Automated FAA dataset tests using GitHub Actions.
+
+Author
+
+Rohith Reddy
+
+Project: Global Aviation Network Reliability & Disruption Intelligence Data Platform
+
+Technologies: Databricks | PySpark | Delta Lake | Python | SQL | GitHub
