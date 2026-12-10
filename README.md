@@ -114,30 +114,19 @@ The latest verified Databricks Job execution completed successfully.
 Repository Structure
 
 global-aviation-network-reliability-platform/
-│
 ├── .github/
 │   └── workflows/
 │       └── tests.yml
-│
 ├── data/
 │   ├── raw/
 │   └── processed/
-│
 ├── docs/
-│
 ├── notebooks/
-│
 ├── sql/
-│
 ├── src/
 │   ├── ingestion/
-│   │   └── ingest_faa_opsnet.py
 │   └── validation/
-│       └── validate_faa_opsnet.py
-│
 ├── tests/
-│   └── test_faa_opsnet.py
-│
 ├── AVIATION_PRODUCTION_PIPELINE.py
 ├── aviation_architecture.png.jpeg
 ├── requirements.txt
