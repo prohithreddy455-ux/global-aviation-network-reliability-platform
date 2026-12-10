@@ -1,3 +1,6 @@
 pandas
+pyspark
+delta-spark
+requests
 lxml
 html5lib
