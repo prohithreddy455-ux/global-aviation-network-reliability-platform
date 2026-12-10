@@ -113,24 +113,33 @@ The latest verified Databricks Job execution completed successfully.
 
 Repository Structure
 
-global-aviation-network-reliability-platform/
-├── .github/
-│   └── workflows/
-│       └── tests.yml
-├── data/
-│   ├── raw/
-│   └── processed/
-├── docs/
-├── notebooks/
-├── sql/
-├── src/
-│   ├── ingestion/
-│   └── validation/
-├── tests/
-├── AVIATION_PRODUCTION_PIPELINE.py
-├── aviation_architecture.png.jpeg
-├── requirements.txt
-└── README.md
+Data
+
+- "data/raw/" – Original source datasets
+- "data/processed/" – Cleaned FAA dataset
+
+Source Code
+
+- "src/ingestion/" – FAA data ingestion script
+- "src/validation/" – Data validation script
+
+Databricks Pipeline
+
+- "AVIATION_PRODUCTION_PIPELINE.py" – Main PySpark pipeline
+
+Testing
+
+- "tests/" – Automated data-quality tests
+- ".github/workflows/" – GitHub Actions workflow
+
+Documentation and Supporting Files
+
+- "docs/" – Project documentation
+- "notebooks/" – Notebook resources
+- "sql/" – SQL queries
+- "aviation_architecture.png.jpeg" – Pipeline architecture diagram
+- "requirements.txt" – Python dependencies
+- "README.md" – Project overview and documentation
 
 ## Project Scope and Limitations
 
