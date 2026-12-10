@@ -1,90 +1,90 @@
-✈️ Global Aviation Network Reliability & Disruption Intelligence Data Platform
+Global Aviation Network Reliability & Disruption Intelligence Data Platform
 
-A Data Engineering project that works with real-world airport operations data to explore aviation activity and operational reliability.
+Project Overview
 
-📌 About the Project
+An end-to-end Data Engineering portfolio project that integrates FAA airport operations data with NOAA daily weather observations to build an analytical data platform using Apache Spark and Delta Lake on Databricks.
 
-This project uses official FAA OPSNET data for 10 major airports in the United States, covering the year 2024.
+The platform processes airport-level operational activity, enriches it with weather observations, performs data-quality validation, and generates analytical datasets.
 
-The main goal is to build a data pipeline that collects, cleans, validates, and prepares airport operations data for further analysis.
+Architecture
 
-🛠️ Tech Stack
+Bronze → Silver → Gold
 
+- Bronze: Stores raw FAA OPSNET and NOAA GSOD source data.
+- Silver: Cleans, standardizes, validates, and transforms operational and weather data.
+- Gold: Integrates FAA and NOAA datasets and generates monthly and airport-level analytical tables.
+
+Technology Stack
+
+- Databricks Free Edition
+- Apache Spark / PySpark
+- Delta Lake
 - Python
-- Pandas
 - SQL
-- Git & GitHub
-- Pytest
-- Azure Data Factory (upcoming)
-- Azure Data Lake Storage Gen2 (upcoming)
+- GitHub
+- FAA OPSNET
+- NOAA Global Summary of the Day (GSOD)
 
-📂 Data Source
+Data Sources
 
-FAA OPSNET – Official airport operations data from the Federal Aviation Administration.
+1. FAA OPSNET
 
-The dataset includes daily counts of:
+- Airport-level operations data.
+- 10 selected US airports.
+- Calendar year 2024.
+- 3,660 daily airport records.
 
-- Air Carrier
-- Air Taxi
-- General Aviation
-- Military
-- Itinerant Operations
-- Local Operations
-- Total Operations
+2. NOAA GSOD
 
-Note: This dataset contains airport-level operation counts, not individual flight details.
+- Daily weather observations.
+- Weather records mapped to the 10 selected airports.
+- Calendar year 2024.
+- 3,660 daily airport records.
 
-📊 Dataset
+Data Engineering Implementation
 
-Details| Value
-Year| 2024
-Airports| 10
-Records| 3,660
-Coverage| 366 days
-Data level| Daily airport operations
+- Raw data ingestion into Bronze Delta tables.
+- Data cleaning and standardization.
+- Date and airport validation.
+- Conversion of operational measures to numeric types.
+- Handling of NOAA missing-value codes.
+- FAA and NOAA integration using date and airport keys.
+- Delta Lake table creation and refresh.
+- Monthly operational aggregation.
+- Month-over-month operational change and growth calculations.
+- Annual airport activity summaries and rankings.
 
-⚙️ What I've Built So Far
+Data Quality
 
-- Collected the original FAA OPSNET report.
-- Cleaned and transformed the raw data using Python.
-- Generated a structured CSV dataset.
-- Added data quality checks.
-- Created automated tests using Pytest.
+Implemented automated checks for:
 
-✅ Validation Results
+- Expected record counts.
+- Airport and date coverage.
+- Duplicate date-airport keys.
+- Null key values.
+- FAA operational business-rule consistency.
+- Weather value ranges.
 
-- 10 airports verified
-- No duplicate records
-- No missing values
-- No negative operation values
-- Complete 2024 date coverage
-- All 10 airports covered daily
+The pipeline stops when its configured Gold data-quality checks fail.
 
-Test result: "1 passed"
+Gold Analytical Tables
 
-📁 Repository Structure
+Table| Purpose
+gold_aviation_weather| Integrated FAA and NOAA data
+faa_opsnet_gold_monthly| Monthly airport operations and growth
+faa_opsnet_gold_airport_summary| Annual operations and airport rankings
 
-data/
- ├── raw/
- └── processed/
-src/
- ├── ingestion/
- └── validation/
-sql/
-notebooks/
-tests/
-docs/
-README.md
-requirements.txt
+Pipeline Automation
 
-🚀 What's Next?
+Created a Databricks notebook named "AVIATION_PRODUCTION_PIPELINE" and configured it as a Databricks Job.
 
-- Connect Azure Data Lake Storage Gen2.
-- Build ingestion pipelines using Azure Data Factory.
-- Add SQL transformations and analytics.
-- Integrate weather data.
-- Develop airport reliability and disruption analysis.
+Latest execution status: Succeeded
+Latest execution duration: 1 minute 1 second
 
----
+Project Scope and Limitations
 
-Building this project step by step, from raw data to a cloud-based data engineering platform.
+This project analyzes airport-level operations and daily weather observations. It does not contain individual flight records, flight-level delays, cancellations, or verified disruption causes. Weather comparisons identify potential associations, not proven causation.
+
+Outcome
+
+Built a repeatable, validation-driven Databricks transformation workflow using a Bronze-Silver-Gold architecture, Delta Lake storage, integrated data sources, and analytical outputs.
