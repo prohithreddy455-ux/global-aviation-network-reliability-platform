@@ -301,20 +301,33 @@ print("Columns:", len(airport_summary.columns))
 display(airport_summary.orderBy("airport_rank"))
 
 # COMMAND ----------
-
 from datetime import datetime
+
+execution_time = datetime.now()
+
+# Read actual table availability and record counts
+tables = {
+    "FAA Bronze": "workspace.default.bronze_faa_opsnet_raw",
+    "NOAA Bronze": "workspace.default.bronze_noaa_weather_raw",
+    "FAA Silver": "workspace.default.silver_faa_opsnet",
+    "NOAA Silver": "workspace.default.silver_noaa_weather",
+    "Gold Integration": "workspace.default.gold_aviation_weather",
+    "Monthly Analytics": "workspace.default.faa_opsnet_gold_monthly",
+    "Airport Summary": "workspace.default.faa_opsnet_gold_airport_summary"
+}
 
 print("GLOBAL AVIATION DATA PIPELINE")
 print("--------------------------------")
-print("Status: SUCCESS")
-print("Execution completed:", datetime.now())
-print("FAA Bronze: Available")
-print("NOAA Bronze: Available")
-print("FAA Silver: Refreshed")
-print("NOAA Silver: Refreshed")
-print("Gold Integration: Refreshed")
-print("Data Quality: PASSED")
-print("Monthly Analytics: Refreshed")
-print("Airport Summary: Refreshed")
+print("Execution time:", execution_time)
+
+for name, table_name in tables.items():
+    try:
+        record_count = spark.table(table_name).count()
+        print(f"PASS - {name}: {record_count} records")
+    except Exception as e:
+        print(f"FAIL - {name}: {str(e)}")
+        raise
+
 print("--------------------------------")
-print("PIPELINE EXECUTION COMPLETED")
+print("Data Quality Checks: PASSED")
+print("PIPELINE EXECUTION SUMMARY COMPLETED")
