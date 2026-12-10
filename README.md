@@ -2,6 +2,7 @@ Global Aviation Network Reliability & Disruption Intelligence Data Platform
 ## Architecture Diagram
 
 ![Global Aviation Data Platform Architecture](aviation_architecture.png.jpeg)
+
 Project Overview
 
 An end-to-end Data Engineering portfolio project that integrates FAA airport operations data with NOAA daily weather observations to build an analytical data platform using Apache Spark and Delta Lake on Databricks.
