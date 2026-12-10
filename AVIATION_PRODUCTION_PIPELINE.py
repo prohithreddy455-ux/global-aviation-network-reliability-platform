@@ -331,3 +331,117 @@ for name, table_name in tables.items():
 print("--------------------------------")
 print("Data Quality Checks: PASSED")
 print("PIPELINE EXECUTION SUMMARY COMPLETED")
+
+# COMMAND ----------
+
+from pyspark.sql.functions import col
+
+faa = spark.table("workspace.default.silver_faa_opsnet")
+noaa = spark.table("workspace.default.silver_noaa_weather")
+gold = spark.table("workspace.default.gold_aviation_weather")
+
+# FAA business-rule validation
+total_mismatches = gold.filter(
+    col("total_operations") !=
+    (col("total_itinerant") + col("total_local"))
+).count()
+
+itinerant_mismatches = gold.filter(
+    col("total_itinerant") != (
+        col("air_carrier")
+        + col("air_taxi")
+        + col("general_aviation")
+        + col("military")
+    )
+).count()
+
+# Join completeness
+faa_unmatched = faa.join(
+    noaa, ["date", "airport"], "left_anti"
+).count()
+
+noaa_unmatched = noaa.join(
+    faa, ["date", "airport"], "left_anti"
+).count()
+
+# NOAA weather validation
+weather_invalid = noaa.filter(
+    (col("TEMP") < -100) | (col("TEMP") > 150) |
+    (col("DEWP") < -100) | (col("DEWP") > 150) |
+    (col("VISIB") < 0) |
+    (col("WDSP") < 0) |
+    (col("PRCP") < 0)
+).count()
+
+checks = {
+    "FAA total operations rule": total_mismatches == 0,
+    "FAA itinerant operations rule": itinerant_mismatches == 0,
+    "FAA unmatched records": faa_unmatched == 0,
+    "NOAA unmatched records": noaa_unmatched == 0,
+    "NOAA invalid weather values": weather_invalid == 0
+}
+
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + " - " + name)
+
+if not all(checks.values()):
+    raise ValueError("Business-rule validation failed.")
+
+print("BUSINESS RULE VALIDATION: PASSED")
+
+# COMMAND ----------
+
+from pyspark.sql.functions import col
+
+faa = spark.table("workspace.default.silver_faa_opsnet")
+noaa = spark.table("workspace.default.silver_noaa_weather")
+gold = spark.table("workspace.default.gold_aviation_weather")
+
+# FAA business-rule validation
+total_mismatches = gold.filter(
+    col("total_operations") !=
+    (col("total_itinerant") + col("total_local"))
+).count()
+
+itinerant_mismatches = gold.filter(
+    col("total_itinerant") != (
+        col("air_carrier")
+        + col("air_taxi")
+        + col("general_aviation")
+        + col("military")
+    )
+).count()
+
+# Join completeness
+faa_unmatched = faa.join(
+    noaa, ["date", "airport"], "left_anti"
+).count()
+
+noaa_unmatched = noaa.join(
+    faa, ["date", "airport"], "left_anti"
+).count()
+
+# NOAA weather validation
+weather_invalid = noaa.filter(
+    (col("TEMP") < -100) | (col("TEMP") > 150) |
+    (col("DEWP") < -100) | (col("DEWP") > 150) |
+    (col("VISIB") < 0) |
+    (col("WDSP") < 0) |
+    (col("PRCP") < 0)
+).count()
+
+checks = {
+    "FAA total operations rule": total_mismatches == 0,
+    "FAA itinerant operations rule": itinerant_mismatches == 0,
+    "FAA unmatched records": faa_unmatched == 0,
+    "NOAA unmatched records": noaa_unmatched == 0,
+    "NOAA invalid weather values": weather_invalid == 0
+}
+
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + " - " + name)
+
+if not all(checks.values()):
+    raise ValueError("Business-rule validation failed.")
+
+print("BUSINESS RULE VALIDATION: PASSED")
