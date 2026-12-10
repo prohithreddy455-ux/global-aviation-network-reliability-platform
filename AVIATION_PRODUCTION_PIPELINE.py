@@ -142,20 +142,38 @@ from pyspark.sql.functions import col
 
 df = spark.table("workspace.default.gold_aviation_weather")
 
+checks = {from pyspark.sql.functions import col
+
+df = spark.table("workspace.default.gold_aviation_weather")
+
+numeric_columns = [
+    "air_carrier", "air_taxi", "general_aviation",
+    "military", "total_itinerant", "local_civil",
+    "local_military", "total_local", "total_operations"
+]
+
 checks = {
     "Expected 3660 records": df.count() == 3660,
     "Expected 10 airports": df.select("airport").distinct().count() == 10,
     "Expected 366 dates": df.select("date").distinct().count() == 366,
+
     "No duplicate date-airport keys": (
         df.groupBy("date", "airport")
-        .count()
-        .filter(col("count") > 1)
-        .count() == 0
+        .count().filter(col("count") > 1).count() == 0
     ),
+
     "No null date or airport": (
-        df.filter(
-            col("date").isNull() | col("airport").isNull()
-        ).count() == 0
+        df.filter(col("date").isNull() | col("airport").isNull()).count() == 0
+    ),
+
+    "No null operational metrics": all(
+        df.filter(col(c).isNull()).limit(1).count() == 0
+        for c in numeric_columns
+    ),
+
+    "No negative operational metrics": all(
+        df.filter(col(c) < 0).limit(1).count() == 0
+        for c in numeric_columns
     )
 }
 
